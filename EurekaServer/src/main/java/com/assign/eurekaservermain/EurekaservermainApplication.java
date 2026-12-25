@@ -1,0 +1,16 @@
+package com.assign.eurekaservermain;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.netflix.eureka.server.EnableEurekaServer;
+
+@SpringBootApplication
+@EnableEurekaServer
+public class EurekaservermainApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(EurekaservermainApplication.class, args);
+		System.out.println("Welcome, Success to Eureka Server");
+	}
+
+}
