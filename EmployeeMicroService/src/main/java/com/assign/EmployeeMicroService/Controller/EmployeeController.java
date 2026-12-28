@@ -19,69 +19,69 @@ import com.assign.EmployeeMicroService.Service.EmployeeService;
 import com.assign.EmployeeMicroService.dto.EmployeeResponseDTO;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/employees")
 public class EmployeeController {
 
 	@Autowired
 	private EmployeeService employeeservice;
 	
-	@GetMapping("/employees")
+	@GetMapping
 	public List<Employee> getAllEmployees()
 	{
 		return employeeservice.getAllEmp();
 	}
 	
-	@PostMapping("/employees")
+	@PostMapping
 	public String addEMployees(@RequestBody Employee emp)
 	{
 		employeeservice.addEmployee(emp);
 		return "Employees added successfully";
 	}
 	
-	@GetMapping("/employees/{id}")
+	@GetMapping("/{id}")
 	public Optional<Employee> getEmployeeById(@PathVariable Integer id)
 	{
 		return employeeservice.getEmpById(id);
 	}
 	
-	@DeleteMapping("/employees/{id}")
+	@DeleteMapping("/{id}")
 	public String deleteEMployeeById(@PathVariable Integer id)
 	{
 		employeeservice.deleteEmpById(id);
 		return "Deleted Employee Succcessfully";
 	}
 	
-	@PutMapping("/employees/{id}")
+	@PutMapping("/{id}")
 	public ResponseEntity<?> updateEmployeeByID(@PathVariable Integer id, @RequestBody Employee emp)
 	{
 		return employeeservice.updateEmp(id, emp);
 	}
 	
-	@GetMapping("/employees/email/{emial}")
+	@GetMapping("/email/{emial}")
 	public ResponseEntity<?> getEMployeeByEmail(@PathVariable String emial)
 	{
 		return employeeservice.getEmpByEmail(emial);
 	}
 	
-	@GetMapping("/employees/empname/{name}")
+	@GetMapping("/empname/{name}")
 	public ResponseEntity<?> getEMployeeByName(@PathVariable String name)
 	{
 		return employeeservice.getEmpByName(name);
 	}
 	
-	@GetMapping("/employees/empsalary/{salary}")
+	@GetMapping("/empsalary/{salary}")
 	public ResponseEntity<?> getEMployeeByName(@PathVariable Double salary)
 	{
 		return employeeservice.getEmpBySalary(salary);
 	}
 	
-	@GetMapping("/employees/dept/{id}")
+	@GetMapping("/dept/{id}")
 	public ResponseEntity<?> getEmployeeWithDepartmentByEMPID(@PathVariable Integer id)
 	{
 		return employeeservice.getEmployeeWithDepartment(id);
 	}
 	
-	@GetMapping("/employees/dept")
+	@GetMapping("/dept")
 	public List<EmployeeResponseDTO> getAllEmployeeWithDepartment()
 	{
 		return employeeservice.getAllEmployeesWithDepartment();
