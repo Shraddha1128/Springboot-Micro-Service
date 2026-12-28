@@ -492,6 +492,90 @@ Replace `YOUR_PASSWORD` with your MySQL password.
 
 **Note:** Hibernate can automatically create or update entity tables when `spring.jpa.hibernate.ddl-auto=update` is configured. The SQL `CREATE TABLE` statements above are provided for documentation and manual database setup.
 
+### 6.7 Spring Security – Members and Roles Database Schema
+
+The project plans to implement Spring Security for authentication and role-based authorization.
+
+For future database-based authentication, two additional tables will be used:
+
+- `members` – Stores user login credentials and account status.
+- `roles` – Stores the roles assigned to users.
+
+**Planned database structure:**
+
+Both Employee and Department databases can maintain their own authentication tables if each microservice authenticates users independently.
+
+#### Members Table
+
+Stores username, password and account status.
+
+```sql
+CREATE TABLE members (
+    username VARCHAR(50) PRIMARY KEY,
+    password VARCHAR(255) NOT NULL,
+    enabled BOOLEAN NOT NULL
+);
+```
+
+#### Roles Table
+
+Stores the roles assigned to users.
+
+```sql
+CREATE TABLE roles (
+    username VARCHAR(50) NOT NULL,
+    authority VARCHAR(50) NOT NULL,
+    FOREIGN KEY (username) REFERENCES members(username)
+);
+```
+
+#### Sample Records
+
+```sql
+INSERT INTO members (username, password, enabled)
+VALUES
+('admin', '{noop}admin123', true),
+('employee', '{noop}emp123', true);
+
+INSERT INTO roles (username, authority)
+VALUES
+('admin', 'ROLE_ADMIN'),
+('employee', 'ROLE_EMPLOYEE');
+```
+
+**Note:** `{noop}` is only for demonstration. Production authentication should use BCrypt password encoding.
+
+#### Members and Roles Relationship
+
+```text
+       MEMBERS
+   +------------------+
+   | username (PK)    |
+   | password         |
+   | enabled          |
+   +------------------+
+           |
+           | One-to-Many
+           |
+           v
+        ROLES
+   +------------------+
+   | username (FK)    |
+   | authority        |
+   +------------------+
+```
+
+#### Planned Security Features
+
+- Username and password authentication.
+- Spring Security configuration using `SecurityFilterChain`.
+- HTTP Basic Authentication.
+- Role-based authorization using authorities such as `ROLE_ADMIN` and `ROLE_EMPLOYEE`.
+
+**Current Implementation Status:**
+
+Spring Security is planned with `InMemoryUserDetailsManager` for the initial implementation. The `members` and `roles` database tables are documented as a future database-authentication enhancement and are not currently required.
+
 ## Running the Project
 
 Follow the steps below to run the complete backend application.
