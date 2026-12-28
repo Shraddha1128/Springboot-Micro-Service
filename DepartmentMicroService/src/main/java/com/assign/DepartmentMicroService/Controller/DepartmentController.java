@@ -18,49 +18,49 @@ import com.assign.DepartmentMicroService.Entity.Department;
 import com.assign.DepartmentMicroService.Service.DepartmentService;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/departments")
 public class DepartmentController {
 
 	@Autowired
 	public DepartmentService deptservice;
 	
-	@PostMapping("/departments")
+	@PostMapping
 	public String addDepts(@RequestBody Department dept)
 	{
 		deptservice.adddept(dept);
 		return "Departments Added Successfully";
 	}
-	@GetMapping("/departments")
+	@GetMapping
 	public List<Department> getAllDepatment()
 	{
 		return deptservice.getAllDept();
 	}
 	
-	@GetMapping("/departments/{id}")
+	@GetMapping("/{id}")
 	public Optional<Department> getDepartmentById(@PathVariable Integer id)
 	{
 		return deptservice.getDeptBId(id);
 	}
 	
-	@DeleteMapping("/departments/{id}")
+	@DeleteMapping("/{id}")
 	public String deletedepartmentById(@PathVariable Integer id)
 	{
 		deptservice.deletedept(id);
 		return "Delete Department Successfully";
 	}
 	
-	@PutMapping("/departments/{id}")
+	@PutMapping("/{id}")
 	public ResponseEntity<?> updateDepartmentById(@PathVariable Integer id, @RequestBody Department dept)
 	{
 		return deptservice.updatedept(id, dept);
 	}
 	
-	@GetMapping("/departments/deptname/{name}")
+	@GetMapping("/deptname/{name}")
 	public ResponseEntity<?> getDepartmentByName(@PathVariable String name)
 	{
 		return deptservice.getDeptByName(name);
 	}
-	@GetMapping("/departments/deptloc/{location}")
+	@GetMapping("/deptloc/{location}")
 	public ResponseEntity<?> getDepartmentByLocation(@PathVariable String location)
 	{
 		return deptservice.getDeptByLocation(location);
