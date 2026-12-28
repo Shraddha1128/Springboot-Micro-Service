@@ -1,6 +1,6 @@
 # Employee Management System – Microservices Architecture
 
-A backend project built using **Spring Boot and Spring Cloud Microservices** to manage employee and department information. The system follows a microservices architecture where Employee and Department services operate independently and communicate with each other.
+A backend project developed using **Spring Boot and Spring Cloud Microservices** to manage employee and department information. The application follows a microservices architecture in which Employee and Department services operate independently and communicate with each other.
 
 ## Technologies Used
 
@@ -9,7 +9,8 @@ A backend project built using **Spring Boot and Spring Cloud Microservices** to 
 - Spring Data JPA
 - Hibernate
 - MySQL
-- Spring Cloud Netflix Eureka
+- Spring Cloud
+- Netflix Eureka Server
 - Spring Cloud API Gateway (WebFlux)
 - RestTemplate
 - Maven
@@ -45,7 +46,11 @@ Springboot-Micro-Service/
 
 ### 1. Employee Microservice
 
-- Create a new employee.
+Developed Employee Microservice to perform employee management operations.
+
+**Features:**
+
+- Add a new employee.
 - Retrieve all employees.
 - Retrieve an employee using employee ID.
 - Update employee details.
@@ -54,34 +59,97 @@ Springboot-Micro-Service/
 - Search employee using name.
 - Search employees using salary.
 - Retrieve employee details along with department information.
-- Retrieve all employees along with their department information.
+- Retrieve all employees along with their respective department information.
 
 **Database:** `employeedb`
 
-**Base URL:** `http://localhost:8081`
+**Base URL:** `http://localhost:8081/api`
+
+#### Employee API Endpoints
+
+| HTTP Method | Endpoint | Operation |
+|---|---|---|
+| POST | `/api/employees` | Add employee |
+| GET | `/api/employees` | Get all employees |
+| GET | `/api/employees/{id}` | Get employee by ID |
+| PUT | `/api/employees/{id}` | Update employee |
+| DELETE | `/api/employees/{id}` | Delete employee |
+| GET | `/api/employees/email/{email}` | Search employee by email |
+| GET | `/api/employees/empname/{name}` | Search employee by name |
+| GET | `/api/employees/empsalary/{salary}` | Search employee by salary |
+| GET | `/api/employees/dept/{id}` | Get employee with department details |
+| GET | `/api/employees/dept` | Get all employees with department details |
+
+#### Employee API Examples
+
+```http
+POST   http://localhost:8081/api/employees
+GET    http://localhost:8081/api/employees
+GET    http://localhost:8081/api/employees/1
+PUT    http://localhost:8081/api/employees/1
+DELETE http://localhost:8081/api/employees/1
+
+GET    http://localhost:8081/api/employees/email/test@gmail.com
+GET    http://localhost:8081/api/employees/empname/Rahul
+GET    http://localhost:8081/api/employees/empsalary/50000
+GET    http://localhost:8081/api/employees/dept/1
+GET    http://localhost:8081/api/employees/dept
+```
 
 ### 2. Department Microservice
 
-- Create a new department.
+Developed Department Microservice to manage department information independently.
+
+**Features:**
+
+- Add a new department.
 - Retrieve all departments.
 - Retrieve department using department ID.
 - Update department details.
 - Delete department.
-- Additional department search operations.
+- Search department by name.
+- Search department by location.
 
 **Database:** `departmentdb`
 
-**Base URL:** `http://localhost:8082`
+**Base URL:** `http://localhost:8082/api/departments`
+
+#### Department API Endpoints
+
+| HTTP Method | Endpoint | Operation |
+|---|---|---|
+| POST | `/api/departments` | Add department |
+| GET | `/api/departments` | Get all departments |
+| GET | `/api/departments/{id}` | Get department by ID |
+| PUT | `/api/departments/{id}` | Update department |
+| DELETE | `/api/departments/{id}` | Delete department |
+| GET | `/api/departments/deptname/{name}` | Search department by name |
+| GET | `/api/departments/deptloc/{location}` | Search department by location |
+
+#### Department API Examples
+
+```http
+POST   http://localhost:8082/api/departments
+GET    http://localhost:8082/api/departments
+GET    http://localhost:8082/api/departments/1
+PUT    http://localhost:8082/api/departments/1
+DELETE http://localhost:8082/api/departments/1
+
+GET    http://localhost:8082/api/departments/deptname/IT
+GET    http://localhost:8082/api/departments/deptloc/Nashik
+```
 
 ### 3. Service Discovery – Eureka Server
 
 Implemented Netflix Eureka Server for service registration and discovery.
 
-- Eureka Server is configured on port `8761`.
-- Employee Microservice registers with Eureka.
-- Department Microservice registers with Eureka.
-- API Gateway registers with Eureka.
-- Registered services can be monitored through the Eureka dashboard.
+**Features:**
+
+- Configured Eureka Server on port `8761`.
+- Registered Employee Microservice with Eureka.
+- Registered Department Microservice with Eureka.
+- Registered API Gateway with Eureka.
+- Monitor registered microservices through the Eureka dashboard.
 
 **Eureka Dashboard:**
 
@@ -91,7 +159,7 @@ Implemented Netflix Eureka Server for service registration and discovery.
 
 Implemented communication between Employee and Department Microservices using RestTemplate.
 
-Features:
+**Features:**
 
 - Fetch department information using department ID.
 - Combine employee and department information.
@@ -103,47 +171,64 @@ The Employee Microservice communicates with the Department Microservice to retri
 
 Implemented Spring Cloud API Gateway using the reactive WebFlux architecture.
 
-The gateway acts as a single entry point for accessing the microservices.
+The API Gateway acts as a single entry point for accessing multiple microservices.
 
 **Gateway URL:** `http://localhost:8080`
 
-Current routing configuration:
+#### Gateway Routing Configuration
 
-| Service | Gateway Route |
-|---|---|
-| Employee Service | `/api/employees/**` |
-| Department Service | `/api/departments/**` |
+| Service | Gateway Route | Destination |
+|---|---|---|
+| Employee Service | `/api/employees/**` | `http://localhost:8081` |
+| Department Service | `/api/departments/**` | `http://localhost:8082` |
+
+#### Employee APIs Through API Gateway
+
+```http
+POST   http://localhost:8080/api/employees
+GET    http://localhost:8080/api/employees
+GET    http://localhost:8080/api/employees/1
+PUT    http://localhost:8080/api/employees/1
+DELETE http://localhost:8080/api/employees/1
+
+GET    http://localhost:8080/api/employees/email/test@gmail.com
+GET    http://localhost:8080/api/employees/empname/Rahul
+GET    http://localhost:8080/api/employees/empsalary/50000
+GET    http://localhost:8080/api/employees/dept/1
+GET    http://localhost:8080/api/employees/dept
+```
+
+#### Department APIs Through API Gateway
+
+```http
+POST   http://localhost:8080/api/departments
+GET    http://localhost:8080/api/departments
+GET    http://localhost:8080/api/departments/1
+PUT    http://localhost:8080/api/departments/1
+DELETE http://localhost:8080/api/departments/1
+
+GET    http://localhost:8080/api/departments/deptname/IT
+GET    http://localhost:8080/api/departments/deptloc/Nashik
+```
 
 The gateway currently uses direct service URLs for routing.
 
-## API Endpoints
+## Database Configuration
 
-### Employee APIs
+Two independent MySQL databases are used:
 
-Base URL: `http://localhost:8081/api`
+| Microservice | Database |
+|---|---|
+| Employee Microservice | `employeedb` |
+| Department Microservice | `departmentdb` |
 
-| HTTP Method | Endpoint | Operation |
-|---|---|---|
-| POST | `/employees` | Add employee |
-| GET | `/employees` | Get all employees |
-| GET | `/employees/{id}` | Get employee by ID |
-| PUT | `/employees/{id}` | Update employee |
-| DELETE | `/employees/{id}` | Delete employee |
-| GET | `/employees/email/{email}` | Search by email |
-| GET | `/employees/empname/{name}` | Search by name |
-| GET | `/employees/empsalary/{salary}` | Search by salary |
-| GET | `/employees/dept/{id}` | Get employee with department |
-| GET | `/employees/dept` | Get all employees with departments |
+Each microservice manages its own database and data independently.
 
-### Department APIs
-
-Base URL: `http://localhost:8082`
-
-Use the Department Controller's configured request mapping for the department CRUD endpoints.
+Employee and Department information is combined through inter-service REST communication rather than a cross-database JPA relationship.
 
 ## Running the Project
 
-Start the applications in the following order:
+Follow the steps below to run the complete backend application.
 
 1. Start MySQL Server.
 2. Start Eureka Server.
@@ -151,35 +236,29 @@ Start the applications in the following order:
 4. Start Employee Microservice.
 5. Start API Gateway.
 
-Verify service registration at:
+Verify that the services are registered successfully through the Eureka dashboard:
 
 `http://localhost:8761/`
 
 Once all services are running, test the APIs using Postman.
 
-## API Access Through Gateway
-
-Instead of directly accessing individual microservices, requests can be sent through the API Gateway.
-
-Examples:
-
-```text
-http://localhost:8080/api/employees
-http://localhost:8080/api/employees/1
-http://localhost:8080/api/departments
-```
-
 ## Upcoming Implementations
 
-The following features are planned but are not yet implemented:
+The following features are planned for future development:
 
 - RestClient for inter-service communication.
 - OpenFeign Client for declarative REST communication.
 - Spring Cloud LoadBalancer.
 - Spring Security with basic authentication.
 - Unit testing using JUnit and Mockito.
-- JWT authentication (future enhancement).
 - React.js frontend with Bootstrap.
+
+## Future Enhancements
+
+- JWT-based authentication and authorization.
+- Role-based access control.
+- Centralized exception handling.
+- API documentation using Swagger/OpenAPI.
 
 ## Learning Objectives
 
@@ -196,4 +275,4 @@ This project demonstrates practical implementation of:
 
 ---
 
-**Project Status:** Backend microservices, service discovery, RestTemplate communication and API Gateway implemented. Further enhancements are in progress.
+**Project Status:** Employee and Department Microservices, Eureka Service Discovery, RestTemplate communication and API Gateway have been implemented. Additional backend features and frontend development are planned.
