@@ -492,22 +492,15 @@ Replace `YOUR_PASSWORD` with your MySQL password.
 
 **Note:** Hibernate can automatically create or update entity tables when `spring.jpa.hibernate.ddl-auto=update` is configured. The SQL `CREATE TABLE` statements above are provided for documentation and manual database setup.
 
-### 6.7 Spring Security – Members and Roles Database Schema
+### 6.7 Spring Security – Custom Database Tables
 
-The project plans to implement Spring Security for authentication and role-based authorization.
+Implemented Spring Security using custom MySQL tables for user authentication and role management.
 
-For future database-based authentication, two additional tables will be used:
-
-- `members` – Stores user login credentials and account status.
-- `roles` – Stores the roles assigned to users.
-
-**Planned database structure:**
-
-Both Employee and Department databases can maintain their own authentication tables if each microservice authenticates users independently.
+**Authentication approach:** Database-based authentication using custom tables.
 
 #### Members Table
 
-Stores username, password and account status.
+Stores user login credentials and account status.
 
 ```sql
 CREATE TABLE members (
@@ -519,7 +512,7 @@ CREATE TABLE members (
 
 #### Roles Table
 
-Stores the roles assigned to users.
+Stores roles assigned to users.
 
 ```sql
 CREATE TABLE roles (
@@ -534,8 +527,8 @@ CREATE TABLE roles (
 ```sql
 INSERT INTO members (username, password, enabled)
 VALUES
-('admin', '{noop}admin123', true),
-('employee', '{noop}emp123', true);
+('admin', 'encoded_password', true),
+('employee', 'encoded_password', true);
 
 INSERT INTO roles (username, authority)
 VALUES
@@ -543,9 +536,9 @@ VALUES
 ('employee', 'ROLE_EMPLOYEE');
 ```
 
-**Note:** `{noop}` is only for demonstration. Production authentication should use BCrypt password encoding.
+**Note:** Passwords must be stored using BCrypt hashing, not as plain text.
 
-#### Members and Roles Relationship
+#### Database Relationship
 
 ```text
        MEMBERS
@@ -558,12 +551,23 @@ VALUES
            | One-to-Many
            |
            v
-        ROLES
+         ROLES
    +------------------+
    | username (FK)    |
    | authority        |
    +------------------+
 ```
+
+#### Implemented Security Concepts
+
+- Custom database tables for authentication.
+- User credentials stored in MySQL.
+- Role management using the roles table.
+- Spring Security authentication.
+- HTTP Basic Authentication.
+- Security configuration using SecurityFilterChain.
+
+**Database:** Custom authentication tables in the respective microservice database.
 
 #### Planned Security Features
 
