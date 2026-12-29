@@ -1,15 +1,24 @@
 package com.assign.EmployeeMicroService.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.assign.EmployeeMicroService.Config.DepartmentFeignClient;
 import com.assign.EmployeeMicroService.Entity.Employee;
 import com.assign.EmployeeMicroService.Repository.EmployeeRepository;
 import com.assign.EmployeeMicroService.dto.DepartmentDTO;
@@ -145,6 +154,117 @@ public class EmployeeServiceImple implements EmployeeService {
 		}
 		return result;
 	}
+
+	@Autowired
+	private RestClient restclient;
 	
+//	Remember the difference:
+//		- RestTemplate: Uses methods like getForObject(), postForObject(), exchange().
+//		- RestClient: Uses a fluent API with get(), post(), uri(), retrieve().	
+
+	
+	public DepartmentDTO getEmployeesWithDepartmentusingRestClient(Integer employeeId, String authHeader) {
+	    // same employee lookup and null check as before
+		Employee employee = emprepo.getReferenceById(employeeId);
+		Integer deptId = employee.getDepartmentId();
+	    return restclient.get()
+	            .uri("http://localhost:8081/api/departments/{id}", deptId)
+	            .header(HttpHeaders.AUTHORIZATION, authHeader)
+	            .retrieve()
+	            .body(DepartmentDTO.class);
+	}
+
+	@Override
+	public List<EmployeeResponseDTO> getAllEmployeesWithDepartmentusingRestClient(String authHeader) {
+		List<Employee> emp = emprepo.findAll();
+			
+		List<DepartmentDTO> dept = restclient.get()
+	            .uri("http://localhost:8081/api/departments")
+	            .header(HttpHeaders.AUTHORIZATION, authHeader)
+	            .retrieve()
+	            .body(new ParameterizedTypeReference<List<DepartmentDTO>>() {});
+		Map<Integer, DepartmentDTO> map = new HashMap<>();
+		for(DepartmentDTO d : dept)
+		{
+			map.put(d.getDepartmentid(), d);
+		}
+		List<EmployeeResponseDTO> result = new ArrayList<>();
+		for(Employee e : emp)
+		{
+			EmployeeResponseDTO em = new EmployeeResponseDTO();
+			em.setEmployeeName(e.getEmployeeName());
+			em.setEmail(e.getEmail());
+			em.setSalary(e.getSalary());
+		
+			em.setDeptDTO(map.get(e.getDepartmentId()));
+			
+			result.add(em);
+		}
+		
+		
+		return result;
+	}
+	
+	
+	
+	
+	@Autowired DepartmentFeignClient deptopenfeign;
+	
+	public DepartmentDTO getEmployeesWithDepartmentusingOpenFeign(Integer employeeId, String authHeader) {
+	    
+		Employee emp = emprepo.getReferenceById(employeeId);
+		Integer deptid = emp.getDepartmentId();
+		DepartmentDTO dept = deptopenfeign.getDepartmentById(deptid,  authHeader);
+		
+	    return dept;
+	}
+
+	//Rest template
+	@Override
+	public String getDeptNameByIdusingresttemplate(Integer id, String authHeader) {
+		Employee emp = emprepo.findById(id)
+		        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
+		Integer deptid = emp.getDepartmentId();
+		
+		//create headers
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("Authorization", authHeader);
+		
+		//create request entity
+		HttpEntity<Void> entity = new HttpEntity<>(headers);
+		
+		ResponseEntity<DepartmentDTO> response = resttemplate.exchange("http://localhost:8081/api/departments/"+deptid, HttpMethod.GET, entity, DepartmentDTO.class);
+				
+		return response.getBody().getDepartmentName();
+	}
+
+	//RestCLient
+	@Override
+	public String getLocationById(Integer id, String authHeader) {
+		Employee emp = emprepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Employee does not exits"));
+		Integer deptid = emp.getDepartmentId();
+		DepartmentDTO dept = restclient.get()
+				.uri("http://localhost:8081/api/departments/"+deptid)
+				.header(HttpHeaders.AUTHORIZATION,authHeader)
+				.retrieve()
+				.body(DepartmentDTO.class);
+		return dept.getLocation();
+	}
+
+	@Override
+	public List<String> getDeptNameByIdusingfeigh(Integer id, String authHeader) {
+		Employee emp = emprepo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Employee does not exits"));
+		Integer deptid = emp.getDepartmentId();
+		DepartmentDTO dept = deptopenfeign.getDepartmentById(deptid, authHeader);
+		
+		List<String> result = new ArrayList<String>();
+		result.add(emp.getEmployeeName());
+		result.add(dept.getDepartmentName());
+		return result;
+	}
+	
+	
+	
+
 
 }

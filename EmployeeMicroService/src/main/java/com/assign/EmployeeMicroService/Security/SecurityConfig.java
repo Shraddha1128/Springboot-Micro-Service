@@ -29,6 +29,13 @@ public class SecurityConfig {
 	{
 		http.authorizeHttpRequests(configurer -> configurer
 				.requestMatchers(HttpMethod.GET, "/api/employees/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/empname/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/deptclient/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/deptname/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/deptnamefe/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/deptloc/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/dept/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
+				.requestMatchers(HttpMethod.GET, "/api/employees/feign/dept/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
 				.requestMatchers(HttpMethod.POST, "/api/employees/**").hasAnyRole("ADMIN","MANAGER")
 				.requestMatchers(HttpMethod.PUT, "/api/employees/**").hasAnyRole("ADMIN","MANAGER")
 				.requestMatchers(HttpMethod.DELETE, "/api/employees/**").hasRole("ADMIN")
